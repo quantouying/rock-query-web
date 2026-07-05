@@ -29,14 +29,12 @@
     }
 
     .wrap {
-      max-width: 980px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 24px 14px 40px;
     }
 
-    .hero {
-      padding: 20px 6px 18px;
-    }
+    .hero { padding: 20px 6px 18px; }
 
     .hero h1 {
       margin: 0;
@@ -91,10 +89,7 @@
       box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 110px;
-    }
+    textarea { resize: vertical; min-height: 110px; }
 
     .help {
       margin-top: 8px;
@@ -109,7 +104,7 @@
       gap: 12px;
     }
 
-    .actions {
+    .actions, .box-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -127,23 +122,14 @@
       transition: 0.15s ease;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
+    .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost { background: #eef2ff; color: #1e3a8a; }
+    .btn-green { background: #dcfce7; color: #166534; }
+    .btn-red { background: #fee2e2; color: #991b1b; }
 
-    .btn-ghost {
-      background: #eef2ff;
-      color: #1e3a8a;
-    }
-
-    .status-text {
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .status-text { color: var(--muted); font-size: 13px; }
 
     .summary {
       display: grid;
@@ -163,35 +149,53 @@
     .pill b { display: block; font-size: 22px; margin-bottom: 4px; }
     .pill span { color: var(--muted); font-size: 12px; }
 
-    .table-wrap {
-      overflow-x: auto;
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .result-box {
       border: 1px solid var(--line);
-      border-radius: 16px;
       background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 720px;
-    }
-
-    th, td {
-      padding: 12px 10px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      font-size: 13px;
-      vertical-align: top;
-    }
-
-    th {
+    .box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
       background: #f8fafc;
-      color: #475569;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .box-head h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .box-head span {
+      color: var(--muted);
       font-size: 12px;
       white-space: nowrap;
     }
 
-    tr:last-child td { border-bottom: none; }
+    .copy-textarea {
+      min-height: 240px;
+      border: none;
+      border-radius: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .copy-textarea:focus {
+      box-shadow: none;
+      border: none;
+    }
 
     .tag {
       display: inline-flex;
@@ -210,12 +214,6 @@
     .cookie { background: #ede9fe; color: #5b21b6; }
     .unknown { background: #e2e8f0; color: #334155; }
 
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      word-break: break-all;
-    }
-
     .error {
       color: var(--red);
       font-weight: 700;
@@ -227,6 +225,7 @@
     @media (min-width: 760px) {
       .row { grid-template-columns: 1fr 1fr; }
       .summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .result-grid { grid-template-columns: 1fr 1fr; }
       .hero h1 { font-size: 34px; }
     }
   </style>
@@ -235,7 +234,7 @@
   <main class="wrap">
     <section class="hero">
       <h1>洛克王国兑换码状态查询</h1>
-      <p>手机网页也能查。填入 Cookie 和兑换码，系统会返回：正常、已使用、无效、过期、Cookie 失效或未知返回。</p>
+      <p>填入 Cookie 和兑换码后逐个查询。已加入 3 秒延迟，降低接口提示“查询频繁”的概率。</p>
     </section>
 
     <section class="grid">
@@ -244,17 +243,18 @@
           <div>
             <label for="cookie">Cookie</label>
             <textarea id="cookie" placeholder="粘贴 rocom.qq.com / qq.com 相关 Cookie"></textarea>
-            <div class="help">Cookie 只会提交到你自己部署的后端接口。建议不要把项目部署成公开给别人使用。</div>
+            <div class="help">Cookie 只会提交到你自己部署的后端接口。建议不要把项目公开给别人使用。</div>
           </div>
           <div>
             <label for="cdks">兑换码 / CDK</label>
             <textarea id="cdks" placeholder="一行一个兑换码，也可以用空格、逗号分隔"></textarea>
-            <div class="help">支持批量查询。为了稳一点，后端默认逐个查询。</div>
+            <div class="help">前端会一个一个查，每查完一个等待 3 秒再查下一个。</div>
           </div>
         </div>
 
         <div class="actions">
           <button id="queryBtn" class="btn-primary">开始查询</button>
+          <button id="stopBtn" class="btn-ghost" type="button" disabled>停止查询</button>
           <button id="clearBtn" class="btn-ghost" type="button">清空结果</button>
           <span id="loadingText" class="status-text"></span>
         </div>
@@ -264,28 +264,40 @@
       <div class="card">
         <div class="summary">
           <div class="pill"><b id="totalCount">0</b><span>总数</span></div>
-          <div class="pill"><b id="normalCount">0</b><span>正常</span></div>
+          <div class="pill"><b id="normalCount">0</b><span>未使用</span></div>
           <div class="pill"><b id="usedCount">0</b><span>已使用</span></div>
           <div class="pill"><b id="invalidCount">0</b><span>无效/过期</span></div>
-          <div class="pill"><b id="otherCount">0</b><span>其他告警</span></div>
+          <div class="pill"><b id="otherCount">0</b><span>其他</span></div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>状态</th>
-                <th>兑换码</th>
-                <th>中文结果</th>
-                <th>ret</th>
-                <th>原始 sMsg</th>
-                <th>查询时间</th>
-              </tr>
-            </thead>
-            <tbody id="resultBody">
-              <tr><td colspan="6" style="color:#64748b;">暂无结果</td></tr>
-            </tbody>
-          </table>
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="box-head">
+              <div>
+                <h3>未使用代码</h3>
+                <span>只显示正常出库 / 未使用</span>
+              </div>
+              <span id="normalBoxCount">0 条</span>
+            </div>
+            <textarea id="normalBox" class="copy-textarea" readonly placeholder="未使用代码会显示在这里"></textarea>
+            <div class="box-actions" style="padding: 0 12px 12px; margin-top: 12px;">
+              <button id="copyNormalBtn" class="btn-green" type="button">复制全部未使用</button>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="box-head">
+              <div>
+                <h3>已使用 / 其他情况</h3>
+                <span>已使用、无效、过期、Cookie 失效、未知返回</span>
+              </div>
+              <span id="otherBoxCount">0 条</span>
+            </div>
+            <textarea id="otherBox" class="copy-textarea" readonly placeholder="已使用和其他情况会显示在这里"></textarea>
+            <div class="box-actions" style="padding: 0 12px 12px; margin-top: 12px;">
+              <button id="copyOtherBtn" class="btn-red" type="button">复制全部其他</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -294,10 +306,16 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const queryBtn = $('queryBtn');
+    const stopBtn = $('stopBtn');
     const clearBtn = $('clearBtn');
     const loadingText = $('loadingText');
     const errorBox = $('errorBox');
-    const resultBody = $('resultBody');
+    const normalBox = $('normalBox');
+    const otherBox = $('otherBox');
+    const DELAY_MS = 3000;
+
+    let allResults = [];
+    let stopRequested = false;
 
     function splitCdks(text) {
       return text
@@ -306,26 +324,18 @@
         .filter(Boolean);
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;');
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    function tagClass(type) {
-      const map = {
-        normal: 'normal',
-        used: 'used',
-        invalid: 'invalid',
-        expired: 'expired',
-        cookie: 'cookie',
-        unknown: 'unknown',
-        error: 'unknown'
-      };
-      return map[type] || 'unknown';
+    function lineForNormal(item) {
+      return `${item.cdk} ---- ${item.message || item.status} [${item.time || ''}]`;
+    }
+
+    function lineForOther(item) {
+      const retText = item.ret !== undefined && item.ret !== null && item.ret !== '' ? ` ret=${item.ret}` : '';
+      const rawMsg = item.rawMsg ? ` | ${item.rawMsg}` : '';
+      return `${item.cdk} ---- ${item.message || item.status}${retText}${rawMsg} [${item.time || ''}]`;
     }
 
     function updateSummary(results) {
@@ -333,37 +343,67 @@
       const normal = results.filter(x => x.type === 'normal').length;
       const used = results.filter(x => x.type === 'used').length;
       const invalid = results.filter(x => x.type === 'invalid' || x.type === 'expired').length;
-      const other = total - normal - used - invalid;
+      const other = total - normal;
       $('totalCount').textContent = total;
       $('normalCount').textContent = normal;
       $('usedCount').textContent = used;
       $('invalidCount').textContent = invalid;
       $('otherCount').textContent = other;
+      $('normalBoxCount').textContent = `${normal} 条`;
+      $('otherBoxCount').textContent = `${other} 条`;
     }
 
-    function render(results) {
-      if (!results.length) {
-        resultBody.innerHTML = '<tr><td colspan="6" style="color:#64748b;">暂无结果</td></tr>';
-        updateSummary([]);
-        return;
-      }
-
-      resultBody.innerHTML = results.map(item => `
-        <tr>
-          <td><span class="tag ${tagClass(item.type)}">${escapeHtml(item.status)}</span></td>
-          <td><code>${escapeHtml(item.cdk)}</code></td>
-          <td>${escapeHtml(item.message)}</td>
-          <td>${escapeHtml(item.ret ?? '')}</td>
-          <td>${escapeHtml(item.rawMsg || '')}</td>
-          <td>${escapeHtml(item.time || '')}</td>
-        </tr>
-      `).join('');
-      updateSummary(results);
+    function render() {
+      const normalList = allResults.filter(x => x.type === 'normal').map(lineForNormal);
+      const otherList = allResults.filter(x => x.type !== 'normal').map(lineForOther);
+      normalBox.value = normalList.join('\n');
+      otherBox.value = otherList.join('\n');
+      updateSummary(allResults);
     }
 
     function showError(msg) {
       errorBox.style.display = msg ? 'block' : 'none';
       errorBox.textContent = msg || '';
+    }
+
+    async function querySingle(cookie, cdk) {
+      const res = await fetch('/api/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cookie, cdks: [cdk] })
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        throw new Error(data?.error || `请求失败：HTTP ${res.status}`);
+      }
+
+      return data.results?.[0] || {
+        cdk,
+        type: 'error',
+        status: '未知返回',
+        message: '接口没有返回结果',
+        time: new Date().toLocaleString()
+      };
+    }
+
+    async function copyText(text, successMsg) {
+      if (!text.trim()) {
+        loadingText.textContent = '没有可复制的内容';
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        loadingText.textContent = successMsg;
+      } catch (err) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        loadingText.textContent = successMsg;
+      }
     }
 
     queryBtn.addEventListener('click', async () => {
@@ -374,36 +414,69 @@
       if (!cookie) return showError('Cookie 不能为空。');
       if (!cdks.length) return showError('请至少输入一个兑换码。');
 
+      allResults = [];
+      stopRequested = false;
+      render();
+
       queryBtn.disabled = true;
-      loadingText.textContent = `正在查询 ${cdks.length} 个兑换码...`;
+      stopBtn.disabled = false;
 
       try {
-        const res = await fetch('/api/query', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cookie, cdks })
-        });
+        for (let i = 0; i < cdks.length; i++) {
+          if (stopRequested) break;
 
-        const data = await res.json().catch(() => null);
-        if (!res.ok || !data) {
-          throw new Error(data?.error || `请求失败：HTTP ${res.status}`);
+          const cdk = cdks[i];
+          loadingText.textContent = `正在查询第 ${i + 1}/${cdks.length} 个：${cdk}`;
+
+          try {
+            const item = await querySingle(cookie, cdk);
+            allResults.push(item);
+          } catch (err) {
+            allResults.push({
+              cdk,
+              type: 'error',
+              status: '请求失败',
+              message: err.message || '请求失败',
+              ret: '',
+              rawMsg: '',
+              time: new Date().toLocaleString()
+            });
+          }
+
+          render();
+
+          if (i < cdks.length - 1 && !stopRequested) {
+            for (let left = 3; left > 0; left--) {
+              loadingText.textContent = `第 ${i + 1}/${cdks.length} 个已完成，${left} 秒后查询下一个...`;
+              await sleep(1000);
+              if (stopRequested) break;
+            }
+          }
         }
 
-        render(data.results || []);
-        loadingText.textContent = `查询完成：${new Date().toLocaleString()}`;
-      } catch (err) {
-        showError(err.message || '查询失败，请检查 Cookie 或接口是否变化。');
-        loadingText.textContent = '';
+        loadingText.textContent = stopRequested
+          ? `已停止：已查询 ${allResults.length}/${cdks.length} 个`
+          : `查询完成：共 ${allResults.length} 个`;
       } finally {
         queryBtn.disabled = false;
+        stopBtn.disabled = true;
       }
     });
 
+    stopBtn.addEventListener('click', () => {
+      stopRequested = true;
+      loadingText.textContent = '正在停止，当前请求结束后停止...';
+    });
+
     clearBtn.addEventListener('click', () => {
-      render([]);
+      allResults = [];
+      render();
       loadingText.textContent = '';
       showError('');
     });
+
+    $('copyNormalBtn').addEventListener('click', () => copyText(normalBox.value, '已复制全部未使用代码'));
+    $('copyOtherBtn').addEventListener('click', () => copyText(otherBox.value, '已复制全部其他结果'));
   </script>
 </body>
 </html>
