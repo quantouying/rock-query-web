@@ -1,0 +1,13 @@
+{
+  "name": "rock-query-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "洛克王国兑换码状态网页查询工具",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
