@@ -14,6 +14,10 @@ function nowBeijing() {
   });
 }
 
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function classify(ret, rawMsg = '') {
   const msg = String(rawMsg || '');
 
@@ -147,8 +151,10 @@ export default async function handler(req, res) {
 
     const results = [];
 
-    // 逐个查，降低接口风控概率
-    for (const cdk of list) {
+    // 逐个查，降低接口风控概率。
+    // 如果有人直接一次传多个 CDK 到后端，这里也会每个间隔 3 秒。
+    for (let i = 0; i < list.length; i++) {
+      const cdk = list[i];
       try {
         const item = await queryOne(cdk, cleanedCookie);
         results.push(item);
@@ -163,6 +169,10 @@ export default async function handler(req, res) {
           rawText: '',
           time: nowBeijing()
         });
+      }
+
+      if (i < list.length - 1) {
+        await sleep(3000);
       }
     }
 
